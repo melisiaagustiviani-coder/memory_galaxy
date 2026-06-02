@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Galaxy</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- ===== START SCREEN ===== -->
+<div id="startScreen">
+  <div class="start-box">
+    <div class="start-title-big">MEMORY</div>
+    <div class="start-title-sub">GALAXY ✦</div>
+    <div class="start-desc">flip · match · conquer</div>
+
+    <div class="preview-row">
+      <div class="prev-card">🦁</div>
+      <div class="prev-card">🐬</div>
+      <div class="prev-card">🦋</div>
+      <div class="prev-card">🦈</div>
+      <div class="prev-card">🌺</div>
+    </div>
+
+    <div class="level-info">
+      <span class="level-pip">8 LEVEL</span>
+      <span class="level-pip">24 JENIS KARTU</span>
+      <span class="level-pip">SKOR &amp; WAKTU</span>
+    </div>
+
+    <button class="btn-start" onclick="doStartGame()">▶ &nbsp; MULAI GAME</button>
+    <div class="start-note">klik kartu untuk mencocokkan gambar</div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <div class="header">
+    <div class="game-title">MEMORY GALAXY</div>
+    <div class="level-badge" id="levelBadge">LEVEL 1</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">⏱ Waktu</div>
+      <div class="stat-value green" id="timerDisp">01:00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">⭐ Score</div>
+      <div class="stat-value" id="scoreDisp">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🏆 Highscore</div>
+      <div class="stat-value gold" id="highscoreDisp">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🎯 Level</div>
+      <div class="stat-value orange" id="levelDisp">1</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span>PROGRESS LEVEL</span>
+      <span id="progressTxt">0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="game-board grid-4" id="gameBoard"></div>
+</div>
+
+<!-- Level Complete -->
+<div class="overlay hidden" id="ovLevel">
+  <div class="modal">
+    <div class="modal-title" id="lvTitle">LEVEL UP! 🎉</div>
+    <div class="modal-sub" id="lvSub">Lanjut ke tantangan berikutnya</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-l">Score</div><div class="modal-stat-v" id="lvScore">0</div></div>
+      <div class="modal-stat"><div class="modal-stat-l">Waktu</div><div class="modal-stat-v" id="lvTime">0s</div></div>
+      <div class="modal-stat"><div class="modal-stat-l">Bonus</div><div class="modal-stat-v" style="color:var(--gold)" id="lvBonus">+0</div></div>
+    </div>
+    <button class="btn" onclick="nextLevel()">LEVEL BERIKUTNYA ▶</button>
+  </div>
+</div>
+
+<!-- Game Over -->
+<div class="overlay hidden" id="ovGameOver">
+  <div class="modal">
+    <div class="modal-title" style="background:linear-gradient(90deg,var(--red),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">GAME OVER 💀</div>
+    <div class="modal-sub">Waktu habis! Coba lagi?</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-l">Score</div><div class="modal-stat-v" id="goScore">0</div></div>
+      <div class="modal-stat"><div class="modal-stat-l">Level</div><div class="modal-stat-v" id="goLevel">0</div></div>
+      <div class="modal-stat"><div class="modal-stat-l">Highscore</div><div class="modal-stat-v" style="color:var(--gold)" id="goHS">0</div></div>
+    </div>
+    <button class="btn" onclick="restartGame()">MAIN LAGI 🔄</button>
+    <button class="btn btn-ghost" onclick="backToMenu()">MENU UTAMA 🏠</button>
+  </div>
+</div>
+
+<!-- Win -->
+<div class="overlay hidden" id="ovWin">
+  <div class="modal">
+    <div class="modal-title" style="background:linear-gradient(90deg,var(--gold),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">🏆 CHAMPION!</div>
+    <div class="modal-sub">Semua level selesai! Luar biasa!</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-l">Score Total</div><div class="modal-stat-v" id="winScore">0</div></div>
+      <div class="modal-stat"><div class="modal-stat-l">Highscore</div><div class="modal-stat-v" style="color:var(--gold)" id="winHS">0</div></div>
+    </div>
+    <button class="btn" onclick="restartGame()">MAIN LAGI 🔄</button>
+    <button class="btn btn-ghost" onclick="backToMenu()">MENU UTAMA 🏠</button>
+  </div>
+</div>
+
+<!-- FAB Menu -->
+<div class="menu-panel" id="menuPanel">
+  <div class="menu-item" onclick="toggleMute()">
+    <span class="mi-icon" id="muteIcon">🔊</span>
+    <span id="muteText">Mute Efek Suara</span>
+  </div>
+  <div class="menu-item" onclick="toggleMusic()">
+    <span class="mi-icon" id="musicIcon">🎵</span>
+    <span id="musicText">Pause Musik</span>
+  </div>
+  <div class="menu-item" onclick="restartGame(); toggleMenu();">
+    <span class="mi-icon">🔄</span><span>Restart Level</span>
+  </div>
+  <div class="menu-item" onclick="backToMenu(); toggleMenu();">
+    <span class="mi-icon">🏠</span><span>Menu Utama</span>
+  </div>
+  <div class="menu-item" onclick="toggleMenu()">
+    <span class="mi-icon">✕</span><span>Tutup</span>
+  </div>
+</div>
+<div class="menu-fab" id="menuFab" onclick="toggleMenu()">
+  <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
